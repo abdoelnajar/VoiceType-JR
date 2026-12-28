@@ -1,0 +1,15 @@
+النهارده هخلص الـ feature بتاعة الـ login وأعمل push على GitHub.
+الـ API بترجع error 500 لما الـ token يخلص.
+محتاج أعمل refactor للـ code ده عشان مش readable خالص.
+ابعتلي الـ link بتاع الـ meeting على Google Meet.
+الـ deadline بتاع المشروع يوم الخميس الجاي إن شاء الله.
+هنستخدم Flutter للـ frontend و Firebase للـ backend.
+جرب تعمل restart للـ server وشوف الـ logs.
+الـ design على Figma محتاج يتعدل شوية في الـ colors.
+أنا مش فاهم ليه الـ build بيفشل على الـ Android emulator.
+خلي الـ database تبقى PostgreSQL بدل MySQL.
+بكرة عندنا session في IEEE عن الـ machine learning.
+اكتب unit tests للـ function دي قبل ما نعمل merge.
+الـ RAM بتاعة اللابتوب 32 جيجا والكارت RTX 3050.
+ممكن تراجع الـ pull request بتاعي وتقولي رأيك؟
+يا جماعة الـ presentation لازم تخلص قبل الساعة تمانية.

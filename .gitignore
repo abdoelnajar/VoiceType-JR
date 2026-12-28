@@ -1,0 +1,15 @@
+# Runtime & large binary assets (never commit to Git — host models on GitHub Releases!)
+venv/
+models/
+cache/
+logs/
+tests/audio/*.wav
+tests/results_*
+config.json
+*.lnk
+unins000.*
+__pycache__/
+*.pyc
+installer/release_assets/
+installer/output/
+installer/inno/

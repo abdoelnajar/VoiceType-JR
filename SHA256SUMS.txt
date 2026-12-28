@@ -1,0 +1,2 @@
+698f60e2c9bea852aabd76d9305e161064b66ca8e6cadaca058fc255b8587a7f  arabic-ft-v3-ct2-int8.zip  (1.237 GB)
+1359ff85f921cc37c7726106475b99fec6d6bb7c6825c50c21d351c073019b1e  large-v3-turbo.zip  (1.390 GB)

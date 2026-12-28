@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en" data-appearance="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VoiceType</title>
+<link rel="stylesheet" href="fonts/fonts.css" />
+<style>
+  /* ================= DESIGN TOKENS: DUAL DARK FLUENT + LIGHT BRAUN ================= */
+  :root,
+  html[data-appearance="dark"] {
+    --bg: #17181B;
+    --bg-elev: #1E2025;
+    --bg-well: #121316;
+    --bg-hover: #25282E;
+    --border: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --border-active: #F3EFE6;
+    --text: #F2F0EC;
+    --text-sec: #969AA3;
+    --text-muted: #6C707A;
+    --accent: #2C5E48;
+    --accent-hover: #347056;
+    --accent-text: #F5F2EB;
+    --primary-btn-bg: #F3F2EE;
+    --primary-btn-hover: #FFFFFF;
+    --primary-btn-text: #151619;
+    --status-dot: #34D399;
+    --status-pill-bg: rgba(52, 211, 153, 0.10);
+    --status-pill-border: rgba(52, 211, 153, 0.22);
+    --status-pill-text: #86EFAC;
+    --kbd-bg: #22252B;
+    --kbd-border: rgba(255, 255, 255, 0.14);
+    --kbd-shadow: 0 2px 0 #0D0E10;
+    --card-bg: #1C1E23;
+    --card-thumb-bg: #141519;
+    --toggle-off: #2C2F36;
+    --toggle-on: #F2F0EC;
+    --toggle-knob-off: #8B8F99;
+    --toggle-knob-on: #17181B;
+    --danger: #F87171;
+    --brand-bg: #23262C;
+    --brand-fg: #F2F0EC;
+    --stage-btn-bg: rgba(24, 26, 31, 0.86);
+    --stage-btn-border: rgba(255, 255, 255, 0.14);
+    --stage-btn-text: #F2F0EC;
+  }
+
+  html[data-appearance="light"] {
+    --bg: #F5F2EB;
+    --bg-elev: #FFFFFF;
+    --bg-well: #EAE5DA;
+    --bg-hover: #ECE7DC;
+    --border: #DCD6C8;
+    --border-strong: #C9C1B0;
+    --border-active: #1B1916;
+    --text: #1B1916;
+    --text-sec: #6F685C;
+    --text-muted: #938B7D;
+    --accent: #2C5E48;
+    --accent-hover: #244F3C;
+    --accent-text: #F7F4ED;
+    --primary-btn-bg: #2C5E48;
+    --primary-btn-hover: #234E3B;
+    --primary-btn-text: #F7F4ED;
+    --status-dot: #2E7D57;
+    --status-pill-bg: transparent;
+    --status-pill-border: transparent;
+    --status-pill-text: #6F685C;
+    --kbd-bg: #FAF8F3;
+    --kbd-border: #D2CBB9;
+    --kbd-shadow: 0 2px 0 #D2CBB9;
+    --card-bg: #FAF8F3;
+    --card-thumb-bg: #EAE5DA;
+    --toggle-off: #DDD7C9;
+    --toggle-on: #2C5E48;
+    --toggle-knob-off: #FFFFFF;
+    --toggle-knob-on: #FFFFFF;
+    --danger: #B83227;
+    --brand-bg: #1B1916;
+    --brand-fg: #F5F2EB;
+    --stage-btn-bg: rgba(246, 243, 236, 0.92);
+    --stage-btn-border: rgba(27, 25, 22, 0.14);
+    --stage-btn-text: #1B1916;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "IBM Plex Sans", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    font-size: 13.5px; line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  ::selection { background: var(--accent); color: #F5F2EB; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+  .shell {
+    display: flex; flex-direction: column;
+    width: 100%; height: 100%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  /* ================= TOP BAR (54px) ================= */
+  .topbar {
+    height: 54px; flex-shrink: 0;
+    padding: 0 18px 0 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    -webkit-app-region: drag;
+  }
+  .topbar button, .topbar a, .topbar nav { -webkit-app-region: no-drag; }
+
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: var(--brand-bg); color: var(--brand-fg);
+    border: 1px solid var(--border-strong);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-stack { display: flex; flex-direction: column; gap: 1px; }
+  .brand-name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
+  .status-line {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 500; color: var(--status-pill-text);
+    line-height: 1.1;
+  }
+  .status-dot { width: 6.5px; height: 6.5px; border-radius: 99px; background: var(--status-dot); flex-shrink: 0; }
+
+  /* Navigation: Minimal Underline in Dark Mode, Segmented Pill Well in Light Mode */
+  .nav { display: flex; align-items: center; gap: 4px; }
+  html[data-appearance="light"] .nav {
+    background: var(--bg-well);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .nav-btn {
+    border: none; background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    color: var(--text-sec);
+    padding: 7px 14px; border-radius: 8px;
+    position: relative; transition: color 140ms ease, background-color 140ms ease;
+  }
+  .nav-btn:hover { color: var(--text); }
+  html[data-appearance="dark"] .nav-btn.active { color: var(--text); }
+  html[data-appearance="dark"] .nav-btn.active::after {
+    content: ""; position: absolute; left: 14px; right: 14px; bottom: -8px;
+    height: 2px; border-radius: 2px; background: var(--text);
+  }
+  html[data-appearance="light"] .nav-btn {
+    padding: 5px 15px; border-radius: 99px;
+  }
+  html[data-appearance="light"] .nav-btn.active {
+    background: #FFFFFF; color: var(--text);
+    box-shadow: 0 1px 3px rgba(27, 25, 22, 0.08);
+  }
+
+  .top-right { display: flex; align-items: center; gap: 6px; }
+  .top-link {
+    border: none; background: transparent; cursor: pointer;
+    color: var(--text-sec); font-family: inherit; font-size: 12.5px; font-weight: 500;
+    padding: 6px 8px; border-radius: 7px;
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: color 120ms ease, background-color 120ms ease;
+  }
+  .top-link:hover { color: var(--text); background: var(--bg-hover); }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 8px;
+    border: none; background: transparent; color: var(--text-sec);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    transition: color 120ms ease, background-color 120ms ease;
+  }
+  .icon-btn:hover { color: var(--text); background: var(--bg-hover); }
+  .v-sep { width: 1px; height: 16px; background: var(--border); margin: 0 3px; }
+
+  /* ================= MAIN CONTENT ================= */
+  .main {
+    flex: 1; min-height: 0;
+    padding: 20px 24px 16px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .page { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .page.active { display: flex; }
+
+  /* ================= TAB 1: APPEARANCE (HERO STAGE + 5 CARDS) ================= */
+  .stage {
+    position: relative;
+    flex: 1; min-height: 245px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Light Mode Walnut Desk Backdrop */
+  .stage-bg-light {
+    position: absolute; inset: 0;
+    background-image: url("assets/walnut_stage.jpg");
+    background-size: cover; background-position: center;
+    opacity: 0; pointer-events: none; transition: opacity 200ms ease;
+  }
+  html[data-appearance="light"] .stage-bg-light { opacity: 1; }
+  html[data-appearance="light"] .stage { border-color: rgba(27,25,22,0.14); }
+
+  /* Dark Mode Blurred Code Editor Backdrop (authentic Fluent/Raycast context!) */
+  .stage-bg-dark {
+    position: absolute; inset: 0;
+    background: radial-gradient(100% 100% at 50% 0%, #232730 0%, #14161B 100%);
+    opacity: 0; pointer-events: none; transition: opacity 200ms ease;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  html[data-appearance="dark"] .stage-bg-dark { opacity: 1; }
+  .mock-ide {
+    width: 78%; height: 82%; margin-top: 22px;
+    border-radius: 10px;
+    background: #101216;
+    border: 1px solid rgba(255,255,255,0.06);
+    display: grid; grid-template-columns: 140px 1fr;
+    filter: blur(1.4px); opacity: 0.72;
+    overflow: hidden;
+  }
+  .mock-side { border-right: 1px solid rgba(255,255,255,0.05); padding: 14px 12px; display: flex; flex-direction: column; gap: 9px; }
+  .mock-code { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; font-family: "IBM Plex Mono", monospace; font-size: 11px; color: rgba(255,255,255,0.22); }
+  .m-bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,0.08); }
+
+  /* Stage floating chrome */
+  .stage-top-left {
+    position: absolute; top: 14px; left: 14px; z-index: 4;
+    display: flex; align-items: center; gap: 2px;
+    padding: 3px; border-radius: 9px;
+    background: var(--stage-btn-bg);
+    border: 1px solid var(--stage-btn-border);
+    backdrop-filter: blur(8px);
+  }
+  .mode-pill {
+    border: none; background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 11.5px; font-weight: 500;
+    color: var(--text-sec); padding: 4px 10px; border-radius: 6px;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .mode-pill:hover { color: var(--text); }
+  .mode-pill.active {
+    background: var(--bg-elev); color: var(--text);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.14);
+  }
+  html[data-appearance="dark"] .mode-pill.active { background: rgba(255,255,255,0.12); color: #FFF; }
+
+  .stage-preview-wrap {
+    position: relative; z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    transition: transform 180ms ease;
+  }
+  .stage-preview-img {
+    max-width: 540px; max-height: 215px;
+    width: auto; height: auto;
+    object-fit: contain;
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 180ms ease;
+  }
+
+  .stage-actions {
+    position: absolute; bottom: 14px; right: 14px; z-index: 4;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .stage-btn {
+    border: 1px solid var(--stage-btn-border);
+    background: var(--stage-btn-bg); color: var(--stage-btn-text);
+    backdrop-filter: blur(8px);
+    font-family: inherit; font-size: 12px; font-weight: 500;
+    padding: 6px 12px; border-radius: 8px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: opacity 120ms ease, background-color 120ms ease, transform 100ms ease;
+  }
+  .stage-btn:hover { opacity: 0.92; }
+  .stage-btn:active { transform: scale(0.97); }
+  .stage-btn.primary {
+    background: var(--accent); border-color: transparent; color: var(--accent-text);
+  }
+  .stage-btn.primary:hover { background: var(--accent-hover); opacity: 1; }
+
+  /* Overlay Style 5-Card Strip */
+  .strip-section { margin-top: 16px; flex-shrink: 0; }
+  .strip-hdr {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .strip-title { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
+  .strip-hint { font-size: 12px; color: var(--text-sec); }
+
+  .skin-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; }
+  .skin-card {
+    text-align: left; cursor: pointer; font-family: inherit;
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 8px 10px;
+    display: flex; flex-direction: column; gap: 8px;
+    transition: border-color 140ms ease, transform 120ms ease, background-color 140ms ease;
+  }
+  .skin-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .skin-card.active {
+    border-color: var(--border-active);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  }
+  .skin-thumb {
+    height: 76px; border-radius: 9px;
+    background: var(--card-thumb-bg);
+    display: flex; align-items: center; justify-content: center;
+    padding: 6px; overflow: hidden;
+  }
+  .skin-thumb img {
+    max-width: 100%; max-height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .skin-meta { padding: 0 3px; }
+  .skin-name { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .skin-sub { font-size: 11px; color: var(--text-sec); margin-top: 1px; }
+
+  /* ================= SECONDARY TABS (SHORTCUTS / ENGINE / DICTIONARY) ================= */
+  .tab-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .panel {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .panel-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .panel-desc { font-size: 12px; color: var(--text-sec); margin-bottom: 14px; }
+  .row-div { border-top: 1px solid var(--border); margin: 14px 0; }
+
+  .hk-hero {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border-radius: 10px;
+    background: var(--bg-well); border: 1px solid var(--border);
+  }
+  .hk-keys { display: flex; align-items: center; gap: 6px; }
+  .kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 28px; height: 26px; padding: 0 8px; border-radius: 6px;
+    background: var(--kbd-bg); border: 1px solid var(--kbd-border);
+    box-shadow: var(--kbd-shadow);
+    color: var(--text); font-family: "IBM Plex Mono", Consolas, monospace;
+    font-size: 11.5px; font-weight: 600;
+  }
+  .kbd-plus { font-size: 11px; color: var(--text-muted); }
+
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
+    font-family: inherit; font-size: 12.5px; font-weight: 500;
+    padding: 7px 13px; border-radius: 8px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background-color 120ms ease, border-color 120ms ease, transform 100ms ease;
+  }
+  .btn:hover { background: var(--bg-hover); }
+  .btn:active { transform: scale(0.97); }
+  .btn.recording { background: #B83227; border-color: #B83227; color: #FFF; }
+  .btn.accent { background: var(--accent); border-color: transparent; color: var(--accent-text); }
+  .btn.accent:hover { background: var(--accent-hover); }
+
+  .preset-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .preset-chip {
+    border: 1px solid var(--border); background: var(--bg-well); color: var(--text-sec);
+    font-family: "IBM Plex Mono", monospace; font-size: 11.5px; font-weight: 600;
+    padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+  }
+  .preset-chip:hover { color: var(--text); border-color: var(--border-strong); }
+  .preset-chip.active { color: var(--text); border-color: var(--border-active); background: var(--bg-elev); }
+
+  /* Form controls */
+  .field-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
+  .field-label { font-size: 13px; font-weight: 500; color: var(--text); }
+  .field-sub { font-size: 11.5px; color: var(--text-sec); margin-top: 1px; }
+
+  .inp, .sel {
+    background: var(--bg-well); color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 7px 10px; font-family: inherit; font-size: 12.5px;
+    outline: none; transition: border-color 120ms ease;
+  }
+  .inp:focus, .sel:focus { border-color: var(--border-active); }
+  .sel option { background: #1B1C20; color: #F2F0EC; }
+  html[data-appearance="light"] .sel option { background: #FAF8F3; color: #1B1916; }
+
+  /* Custom Switch */
+  .switch {
+    position: relative; width: 34px; height: 19px; flex-shrink: 0;
+    display: inline-block; cursor: pointer;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .sw-track {
+    position: absolute; inset: 0; border-radius: 99px;
+    background: var(--toggle-off); transition: background-color 150ms ease;
+  }
+  .sw-track::after {
+    content: ""; position: absolute; top: 2.5px; left: 2.5px;
+    width: 14px; height: 14px; border-radius: 99px;
+    background: var(--toggle-knob-off); transition: transform 150ms ease, background-color 150ms ease;
+  }
+  .switch input:checked + .sw-track { background: var(--toggle-on); }
+  .switch input:checked + .sw-track::after { transform: translateX(15px); background: var(--toggle-knob-on); }
+
+  /* Engine Mode Cards */
+  .engine-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .eng-card {
+    text-align: left; cursor: pointer; font-family: inherit;
+    background: var(--bg-well); border: 1.5px solid var(--border);
+    border-radius: 11px; padding: 12px 13px;
+    transition: border-color 130ms ease, background-color 130ms ease;
+  }
+  .eng-card:hover { border-color: var(--border-strong); }
+  .eng-card.active { border-color: var(--border-active); background: var(--bg-elev); }
+  .eng-name { font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
+  .eng-tag { font-size: 10.5px; font-weight: 600; color: var(--status-dot); }
+  .eng-desc { font-size: 11.5px; color: var(--text-sec); margin-top: 4px; line-height: 1.4; }
+
+  /* Dictionary */
+  .dict-add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 12px; }
+  .dict-list {
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-well); overflow-y: auto; max-height: 290px;
+  }
+  .dict-row {
+    display: grid; grid-template-columns: 1fr 24px 1fr 32px; align-items: center;
+    padding: 9px 14px; border-bottom: 1px solid var(--border); font-size: 13px;
+  }
+  .dict-row:last-child { border-bottom: none; }
+  .dict-ar { font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif; direction: rtl; text-align: right; }
+  .dict-arrow { text-align: center; color: var(--text-muted); font-size: 12px; }
+  .dict-en { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; }
+  .dict-del {
+    width: 26px; height: 26px; border-radius: 6px; border: none; background: transparent;
+    color: var(--text-sec); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .dict-del:hover { color: var(--danger); background: var(--bg-hover); }
+
+  /* ================= COMPACT BOTTOM QUICK-BAR ================= */
+  .quickbar {
+    height: 58px; flex-shrink: 0;
+    padding: 0 24px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+  }
+  .qb-left { display: flex; align-items: center; gap: 11px; flex-wrap: nowrap; min-width: 0; }
+  .qb-hk { display: inline-flex; align-items: center; gap: 5px; }
+  .qb-link {
+    border: none; background: transparent; cursor: pointer; font-family: inherit;
+    font-size: 12px; font-weight: 500; color: var(--text-sec);
+    padding: 2px 4px; margin-left: 2px;
+    transition: color 120ms ease;
+  }
+  .qb-link:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  .qb-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 8px;
+    background: var(--bg-well); border: 1px solid var(--border);
+    font-size: 12px; font-weight: 500; color: var(--text);
+    cursor: pointer; max-width: 170px;
+    transition: border-color 120ms ease;
+  }
+  .qb-chip:hover { border-color: var(--border-strong); }
+  .qb-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qb-startup { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-sec); cursor: pointer; white-space: nowrap; }
+
+  .qb-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .save-msg { font-size: 12px; color: var(--status-dot); font-weight: 500; opacity: 0; transition: opacity 180ms ease; }
+  .save-msg.show { opacity: 1; }
+  .save-msg.err { color: var(--danger); }
+  .save-btn {
+    border: none; cursor: pointer; font-family: inherit;
+    font-size: 12.5px; font-weight: 600;
+    padding: 8px 16px; border-radius: 9px;
+    background: var(--primary-btn-bg); color: var(--primary-btn-text);
+    transition: background-color 120ms ease, transform 100ms ease;
+  }
+  .save-btn:hover { background: var(--primary-btn-hover); }
+  .save-btn:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+          <rect x="4" y="7.5" width="2" height="5" rx="1" fill="currentColor" opacity="0.55"/>
+          <rect x="7.5" y="4.5" width="2" height="11" rx="1" fill="currentColor"/>
+          <rect x="11" y="6.5" width="2" height="7" rx="1" fill="currentColor"/>
+          <rect x="14.5" y="8" width="2" height="4" rx="1" fill="currentColor" opacity="0.55"/>
+        </svg>
+      </div>
+      <div class="brand-stack">
+        <span class="brand-name">VoiceType</span>
+        <span class="status-line"><span class="status-dot"></span><span>Ready · 0 MB VRAM</span></span>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <button class="nav-btn active" data-tab="appearance" type="button">Appearance</button>
+      <button class="nav-btn" data-tab="shortcuts" type="button">Shortcuts</button>
+      <button class="nav-btn" data-tab="engine" type="button">Engine &amp; Mic</button>
+      <button class="nav-btn" data-tab="dictionary" type="button">Dictionary</button>
+    </nav>
+
+    <div class="top-right">
+      <button class="top-link" id="btn-github" type="button" title="Open VoiceType on GitHub">
+        <span>GitHub</span><span style="font-size:11px;opacity:0.8">↗</span>
+      </button>
+      <button class="icon-btn" id="btn-appearance" type="button" title="Switch Light / Dark mode">
+        <svg id="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg id="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <span class="v-sep"></span>
+      <button class="icon-btn" id="btn-min" type="button" title="Minimize">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-close" type="button" title="Hide to system tray">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <!-- TAB 1: APPEARANCE -->
+    <section class="page active" id="page-appearance">
+      <div class="stage">
+        <div class="stage-bg-light"></div>
+        <div class="stage-bg-dark">
+          <div class="mock-ide" aria-hidden="true">
+            <div class="mock-side">
+              <div class="m-bar" style="width:60%"></div>
+              <div class="m-bar" style="width:82%"></div>
+              <div class="m-bar" style="width:70%"></div>
+              <div class="m-bar" style="width:52%"></div>
+              <div class="m-bar" style="width:76%"></div>
+            </div>
+            <div class="mock-code">
+              <div class="m-bar" style="width:42%;background:rgba(120,165,255,0.16)"></div>
+              <div class="m-bar" style="width:74%"></div>
+              <div class="m-bar" style="width:65%;margin-left:18px"></div>
+              <div class="m-bar" style="width:54%;margin-left:18px;background:rgba(130,210,180,0.14)"></div>
+              <div class="m-bar" style="width:78%"></div>
+              <div class="m-bar" style="width:46%;margin-left:18px"></div>
+              <div class="m-bar" style="width:62%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-top-left">
+          <button class="mode-pill active" data-pmode="compact" type="button">Compact</button>
+          <button class="mode-pill" data-pmode="expanded" type="button">Live transcript</button>
+          <button class="mode-pill" data-pmode="notice" type="button">Inserted</button>
+        </div>
+
+        <div class="stage-preview-wrap">
+          <img id="stage-img" class="stage-preview-img" src="assets/previews/titanium_compact.png" alt="Overlay live preview" />
+        </div>
+
+        <div class="stage-actions">
+          <button class="stage-btn" id="btn-desktop-preview" type="button">Preview on desktop</button>
+          <button class="stage-btn" id="btn-free-vram" type="button">Free VRAM</button>
+          <button class="stage-btn primary" id="btn-test-live" type="button">Test live dictation</button>
+        </div>
+      </div>
+
+      <div class="strip-section">
+        <div class="strip-hdr">
+          <span class="strip-title">Overlay Style</span>
+          <span class="strip-hint" id="strip-hint">Titanium Rounded · Click any style to preview</span>
+        </div>
+        <div class="skin-grid" id="skin-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SHORTCUTS -->
+    <section class="page" id="page-shortcuts">
+      <div class="tab-scroll">
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-title">Dictation Hotkey</div>
+            <div class="panel-desc">Press from any app to start or stop voice dictation.</div>
+            <div class="hk-hero">
+              <div class="hk-keys" id="hk-display"></div>
+              <button class="btn" id="btn-rec-hk" type="button">Record shortcut</button>
+            </div>
+            <div id="hk-status" style="font-size:12px;margin-top:8px;min-height:17px;color:var(--text-sec);"></div>
+
+            <div class="row-div"></div>
+            <div class="field-label" style="margin-bottom:4px;">Recommended presets</div>
+            <div class="preset-wrap" id="preset-wrap"></div>
+
+            <div class="row-div"></div>
+            <div class="field-row">
+              <div>
+                <div class="field-label">Enter stops &amp; inserts</div>
+                <div class="field-sub">Active only while recording; normal Enter resumes right after</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="sw-enter" checked /><span class="sw-track"></span></label>
+            </div>
+            <div class="field-row">
+              <div>
+                <div class="field-label">Esc cancels recording</div>
+                <div class="field-sub">Discards audio without pasting anything</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="sw-esc" checked /><span class="sw-track"></span></label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">Manual 2-Key or 3-Key Builder</div>
+            <div class="panel-desc">Pick 1 or 2 modifiers plus any key, then test for Windows conflicts.</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+              <div>
+                <div class="field-sub" style="margin-bottom:4px;">Modifier 1</div>
+                <select class="sel" id="b-mod1" style="width:100%">
+                  <option value="Alt">Alt</option>
+                  <option value="Ctrl">Ctrl</option>
+                  <option value="Shift">Shift</option>
+                  <option value="Win">Win</option>
+                  <option value="">None (F-key)</option>
+                </select>
+              </div>
+              <div>
+                <div class="field-sub" style="margin-bottom:4px;">Modifier 2</div>
+                <select class="sel" id="b-mod2" style="width:100%">
+                  <option value="">None (2-key)</option>
+                  <option value="Shift">Shift</option>
+                  <option value="Alt">Alt</option>
+                  <option value="Ctrl">Ctrl</option>
+                </select>
+              </div>
+              <div>
+                <div class="field-sub" style="margin-bottom:4px;">Key</div>
+                <select class="sel" id="b-key" style="width:100%"></select>
+              </div>
+            </div>
+            <button class="btn accent" id="btn-apply-builder" type="button">Apply &amp; check availability</button>
+
+            <div class="row-div"></div>
+            <div class="panel-title" style="font-size:13px;">Quick tips</div>
+            <div class="panel-desc" style="margin-bottom:0;line-height:1.6;">
+              • Drag the floating bar anywhere on screen; double-click it to snap back to top-center.<br/>
+              • Click the subtle gear icon on any floating bar to jump straight back here.<br/>
+              • Clicking Stop or Cancel never steals focus from your active editor.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ENGINE & MIC -->
+    <section class="page" id="page-engine">
+      <div class="tab-scroll">
+        <div class="panel" style="margin-bottom:14px;">
+          <div class="panel-title">Offline Speech Engine</div>
+          <div class="panel-desc">Runs 100% locally on your GPU and automatically returns VRAM to 0 MB when idle.</div>
+          <div class="engine-grid" id="engine-grid">
+            <button class="eng-card" data-mode="hybrid" type="button">
+              <div class="eng-name"><span>Hybrid (AR + Turbo)</span><span class="eng-tag">Best</span></div>
+              <div class="eng-desc">Merges Egyptian Arabic accuracy with exact English tech terms (~2.9 GB VRAM active).</div>
+            </button>
+            <button class="eng-card" data-mode="arabic" type="button">
+              <div class="eng-name"><span>Arabic Egyptian</span><span class="eng-tag" style="color:var(--text-sec)">Light</span></div>
+              <div class="eng-desc">arabic-ft-v3-int8 only (~1.5 GB VRAM). Best for pure Egyptian Arabic dictation.</div>
+            </button>
+            <button class="eng-card" data-mode="turbo" type="button">
+              <div class="eng-name"><span>Large-v3 Turbo</span><span class="eng-tag" style="color:var(--text-sec)">Fast</span></div>
+              <div class="eng-desc">large-v3-turbo only (~1.5 GB VRAM). Best for English-heavy coding &amp; docs.</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-title">Microphone &amp; Timers</div>
+            <div class="panel-desc">Choose your input device and auto-stop / VRAM unload timing.</div>
+            <div style="margin-bottom:12px;">
+              <div class="field-sub" style="margin-bottom:5px;">Input microphone</div>
+              <select class="sel" id="sel-mic" style="width:100%"></select>
+            </div>
+            <div class="field-row">
+              <div>
+                <div class="field-label">Silence auto-stop (seconds)</div>
+                <div class="field-sub">Stops automatically if you pause this long</div>
+              </div>
+              <input class="inp" id="inp-silence" type="number" min="2" max="120" step="1" style="width:74px;text-align:center;" />
+            </div>
+            <div class="field-row">
+              <div>
+                <div class="field-label">Unload VRAM after idle (seconds)</div>
+                <div class="field-sub">0 = unload immediately after every dictation</div>
+              </div>
+              <input class="inp" id="inp-idle" type="number" min="0" max="600" step="5" style="width:74px;text-align:center;" />
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">Dictation Behavior</div>
+            <div class="panel-desc">Fine-tune live preview, sound cues, and text cleanup.</div>
+            <div class="field-row">
+              <span class="field-label">Live transcript preview while speaking</span>
+              <label class="switch"><input type="checkbox" id="sw-preview" /><span class="sw-track"></span></label>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Subtle start / stop sound chimes</span>
+              <label class="switch"><input type="checkbox" id="sw-sound" /><span class="sw-track"></span></label>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Remove Arabic / English filler words</span>
+              <label class="switch"><input type="checkbox" id="sw-fillers" /><span class="sw-track"></span></label>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Restore previous clipboard after paste</span>
+              <label class="switch"><input type="checkbox" id="sw-clip" /><span class="sw-track"></span></label>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Add trailing space after inserted text</span>
+              <label class="switch"><input type="checkbox" id="sw-space" /><span class="sw-track"></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DICTIONARY -->
+    <section class="page" id="page-dictionary">
+      <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <div class="panel-title">Custom Replacements Dictionary</div>
+            <div class="panel-desc" style="margin-bottom:0;">Force exact English spellings for Arabic-transcribed tech terms or names.</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" id="btn-open-folder" type="button">Open folder</button>
+            <button class="btn" id="btn-open-log" type="button">View log</button>
+          </div>
+        </div>
+
+        <div class="dict-add">
+          <input class="inp" id="dict-from" placeholder="Spoken / heard (e.g. سستينابيليتي)" dir="auto" />
+          <input class="inp" id="dict-to" placeholder="Write as (e.g. sustainability)" dir="auto" />
+          <button class="btn accent" id="btn-dict-add" type="button">Add rule</button>
+        </div>
+
+        <div class="dict-list" id="dict-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- COMPACT BOTTOM QUICK-BAR -->
+  <footer class="quickbar">
+    <div class="qb-left">
+      <div class="qb-hk">
+        <span id="qb-keys" class="hk-keys"></span>
+        <button class="qb-link" id="qb-change" type="button">Change</button>
+      </div>
+      <span class="v-sep"></span>
+      <button class="qb-chip" id="qb-engine" type="button" title="Switch speech engine">
+        <span id="qb-engine-lbl">Hybrid: AR + Turbo</span>
+      </button>
+      <button class="qb-chip" id="qb-mic" type="button" title="Choose microphone">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:0.75">
+          <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/>
+        </svg>
+        <span id="qb-mic-lbl">Default Mic</span>
+      </button>
+      <label class="qb-startup">
+        <span class="switch"><input type="checkbox" id="sw-autostart" /><span class="sw-track"></span></span>
+        <span>Start quietly with Windows</span>
+      </label>
+    </div>
+
+    <div class="qb-right">
+      <span class="save-msg" id="save-msg">Saved</span>
+      <button class="save-btn" id="btn-save" type="button">Save changes</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+const SKINS = [
+  { id: "titanium", name: "Titanium Rounded", sub: "Default" },
+  { id: "retro", name: "1978 Tape Deck", sub: "Retro VU" },
+  { id: "obsidian", name: "Dynamic Island", sub: "Obsidian" },
+  { id: "aurora", name: "Frosted Aurora", sub: "Translucent" },
+  { id: "amber", name: "Tactile Amber", sub: "Warm Studio" },
+];
+const PRESETS = ["Alt+Q", "Alt+`", "F8", "F9", "Ctrl+Shift+Space"];
+const BUILDER_KEYS = [
+  "Q","W","E","R","T","A","S","D","F","Z","X","C","V","Space","`",
+  "F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12"
+];
+
+const S = {
+  appearance: "dark",
+  theme: "titanium",
+  previewMode: "compact",
+  hotkey: "Alt+Q",
+  model_mode: "hybrid",
+  mic_device: null,
+  mics: [],
+  silence_stop_seconds: 20,
+  worker_idle_seconds: 30,
+  enter_stops_recording: true,
+  esc_cancels_recording: true,
+  live_preview: true,
+  sound_feedback: true,
+  remove_fillers: true,
+  restore_clipboard: true,
+  add_trailing_space: true,
+  autostart: false,
+  replacements: {},
+  recordingHk: false,
+};
+
+function api() { return window.pywebview && window.pywebview.api; }
+
+function setAppearance(mode, persist) {
+  S.appearance = mode === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-appearance", S.appearance);
+  document.getElementById("icon-sun").style.display = S.appearance === "dark" ? "block" : "none";
+  document.getElementById("icon-moon").style.display = S.appearance === "light" ? "block" : "none";
+  if (persist && api()) api().set_appearance(S.appearance);
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === `page-${name}`));
+}
+
+function renderKeycaps(spec) {
+  const parts = String(spec || "Alt+Q").split("+").filter(Boolean);
+  return parts.map((k, idx) =>
+    (idx > 0 ? `<span class="kbd-plus">+</span>` : "") + `<span class="kbd">${esc(k)}</span>`
+  ).join("");
+}
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+}
+
+function updateStage() {
+  const img = document.getElementById("stage-img");
+  img.src = `assets/previews/${S.theme}_${S.previewMode}.png`;
+  const sk = SKINS.find(x => x.id === S.theme) || SKINS[0];
+  document.getElementById("strip-hint").textContent = `${sk.name} · ${sk.sub}`;
+  document.querySelectorAll(".skin-card").forEach(c => c.classList.toggle("active", c.dataset.id === S.theme));
+  document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.pmode === S.previewMode));
+}
+
+function renderSkins() {
+  const grid = document.getElementById("skin-grid");
+  grid.innerHTML = SKINS.map(sk => `
+    <button class="skin-card ${sk.id === S.theme ? "active" : ""}" data-id="${sk.id}" type="button">
+      <div class="skin-thumb"><img src="assets/previews/${sk.id}_compact.png" alt="${sk.name}" /></div>
+      <div class="skin-meta">
+        <div class="skin-name">${sk.name}</div>
+        <div class="skin-sub">${sk.sub}</div>
+      </div>
+    </button>
+  `).join("");
+  grid.querySelectorAll(".skin-card").forEach(card => {
+    card.addEventListener("click", () => {
+      S.theme = card.dataset.id;
+      updateStage();
+    });
+  });
+}
+
+function renderQuickbar() {
+  document.getElementById("qb-keys").innerHTML = renderKeycaps(S.hotkey);
+  document.getElementById("hk-display").innerHTML = renderKeycaps(S.hotkey);
+  const modeMap = { hybrid: "Hybrid: AR + Turbo", arabic: "Arabic Egyptian", turbo: "Large-v3 Turbo" };
+  document.getElementById("qb-engine-lbl").textContent = modeMap[S.model_mode] || "Hybrid: AR + Turbo";
+  const micObj = S.mics.find(m => m.index === S.mic_device);
+  document.getElementById("qb-mic-lbl").textContent = micObj ? micObj.name.split("(")[0].trim() : "Default Mic";
+  document.getElementById("sw-autostart").checked = !!S.autostart;
+}
+
+function renderEngine() {
+  document.querySelectorAll(".eng-card").forEach(c => c.classList.toggle("active", c.dataset.mode === S.model_mode));
+}
+
+function renderPresets() {
+  const w = document.getElementById("preset-wrap");
+  w.innerHTML = PRESETS.map(p => `
+    <button class="preset-chip ${p.toLowerCase() === S.hotkey.toLowerCase() ? "active" : ""}" data-hk="${p}" type="button">${p}</button>
+  `).join("");
+  w.querySelectorAll(".preset-chip").forEach(btn => {
+    btn.addEventListener("click", () => verifyAndSetHotkey(btn.dataset.hk));
+  });
+}
+
+function renderDict() {
+  const box = document.getElementById("dict-list");
+  const entries = Object.entries(S.replacements || {});
+  if (!entries.length) {
+    box.innerHTML = `<div style="padding:26px;text-align:center;color:var(--text-sec);font-size:12.5px;">No custom replacements yet. Add one above to enforce exact English terms.</div>`;
+    return;
+  }
+  box.innerHTML = entries.map(([k, v]) => `
+    <div class="dict-row">
+      <div class="dict-ar">${esc(k)}</div>
+      <div class="dict-arrow">→</div>
+      <div class="dict-en">${esc(v)}</div>
+      <button class="dict-del" data-k="${esc(k)}" title="Remove" type="button">×</button>
+    </div>
+  `).join("");
+  box.querySelectorAll(".dict-del").forEach(b => {
+    b.addEventListener("click", () => {
+      delete S.replacements[b.dataset.k];
+      renderDict();
+    });
+  });
+}
+
+async function verifyAndSetHotkey(spec) {
+  const st = document.getElementById("hk-status");
+  if (!api()) {
+    S.hotkey = spec; renderQuickbar(); renderPresets(); return;
+  }
+  const res = await api().test_hotkey(spec);
+  if (res.ok) {
+    S.hotkey = res.label;
+    st.style.color = "var(--status-dot)";
+    st.textContent = `${res.label} is available and ready.`;
+    renderQuickbar();
+    renderPresets();
+  } else {
+    st.style.color = "var(--danger)";
+    st.textContent = res.error || "Shortcut already used by another app.";
+  }
+}
+
+function showSaveStatus(msg, isErr) {
+  const el = document.getElementById("save-msg");
+  el.textContent = msg;
+  el.classList.toggle("err", !!isErr);
+  el.classList.add("show");
+  clearTimeout(window._saveT);
+  window._saveT = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+async function saveAll() {
+  const payload = {
+    theme: S.theme,
+    app_appearance: S.appearance,
+    hotkey: S.hotkey,
+    model_mode: S.model_mode,
+    mic_device: S.mic_device,
+    silence_stop_seconds: parseFloat(document.getElementById("inp-silence").value) || 20,
+    worker_idle_seconds: parseFloat(document.getElementById("inp-idle").value) || 0,
+    enter_stops_recording: document.getElementById("sw-enter").checked,
+    esc_cancels_recording: document.getElementById("sw-esc").checked,
+    live_preview: document.getElementById("sw-preview").checked,
+    sound_feedback: document.getElementById("sw-sound").checked,
+    remove_fillers: document.getElementById("sw-fillers").checked,
+    restore_clipboard: document.getElementById("sw-clip").checked,
+    add_trailing_space: document.getElementById("sw-space").checked,
+    autostart: document.getElementById("sw-autostart").checked,
+    replacements: S.replacements,
+  };
+  if (!api()) { showSaveStatus("Saved", false); return; }
+  const res = await api().save(payload);
+  if (res && res.ok) showSaveStatus("Saved", false);
+  else showSaveStatus((res && res.error) || "Save failed", true);
+}
+
+// Wire static interactions
+document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.querySelectorAll(".mode-pill").forEach(b => b.addEventListener("click", () => { S.previewMode = b.dataset.pmode; updateStage(); }));
+document.querySelectorAll(".eng-card").forEach(c => c.addEventListener("click", () => { S.model_mode = c.dataset.mode; renderEngine(); renderQuickbar(); }));
+
+document.getElementById("btn-appearance").addEventListener("click", () => setAppearance(S.appearance === "dark" ? "light" : "dark", true));
+document.getElementById("btn-github").addEventListener("click", () => api() && api().open_github());
+document.getElementById("btn-min").addEventListener("click", () => api() && api().minimize());
+document.getElementById("btn-close").addEventListener("click", () => api() && api().hide());
+document.getElementById("btn-desktop-preview").addEventListener("click", () => api() && api().preview_theme(S.theme, S.previewMode));
+document.getElementById("btn-free-vram").addEventListener("click", () => api() && api().free_vram());
+document.getElementById("btn-test-live").addEventListener("click", () => api() && api().start_now());
+document.getElementById("btn-open-folder").addEventListener("click", () => api() && api().open_folder());
+document.getElementById("btn-open-log").addEventListener("click", () => api() && api().open_log());
+document.getElementById("btn-save").addEventListener("click", saveAll);
+
+document.getElementById("qb-change").addEventListener("click", () => switchTab("shortcuts"));
+document.getElementById("qb-engine").addEventListener("click", () => switchTab("engine"));
+document.getElementById("qb-mic").addEventListener("click", () => switchTab("engine"));
+document.getElementById("sw-autostart").addEventListener("change", (e) => { S.autostart = e.target.checked; });
+
+// Hotkey recorder
+const recBtn = document.getElementById("btn-rec-hk");
+recBtn.addEventListener("click", () => {
+  S.recordingHk = !S.recordingHk;
+  recBtn.classList.toggle("recording", S.recordingHk);
+  recBtn.textContent = S.recordingHk ? "Press keys now…" : "Record shortcut";
+});
+window.addEventListener("keydown", (e) => {
+  if (!S.recordingHk) return;
+  e.preventDefault(); e.stopPropagation();
+  const ignore = ["Control","Alt","Shift","Meta"];
+  if (ignore.includes(e.key)) return;
+  const parts = [];
+  if (e.ctrlKey) parts.push("Ctrl");
+  if (e.altKey) parts.push("Alt");
+  if (e.shiftKey) parts.push("Shift");
+  let k = e.key;
+  if (k === " ") k = "Space";
+  else if (k.length === 1) k = k.toUpperCase();
+  parts.push(k);
+  S.recordingHk = false;
+  recBtn.classList.remove("recording");
+  recBtn.textContent = "Record shortcut";
+  verifyAndSetHotkey(parts.join("+"));
+});
+
+// Builder
+document.getElementById("b-key").innerHTML = BUILDER_KEYS.map(k => `<option value="${k}">${k}</option>`).join("");
+document.getElementById("btn-apply-builder").addEventListener("click", () => {
+  const m1 = document.getElementById("b-mod1").value;
+  const m2 = document.getElementById("b-mod2").value;
+  const k = document.getElementById("b-key").value;
+  const mods = [];
+  if (m1) mods.push(m1);
+  if (m2 && m2 !== m1) mods.push(m2);
+  verifyAndSetHotkey([...mods, k].join("+"));
+});
+
+// Mic select
+document.getElementById("sel-mic").addEventListener("change", (e) => {
+  S.mic_device = e.target.value === "" ? null : parseInt(e.target.value, 10);
+  renderQuickbar();
+});
+
+// Dictionary add
+document.getElementById("btn-dict-add").addEventListener("click", () => {
+  const f = document.getElementById("dict-from").value.trim();
+  const t = document.getElementById("dict-to").value.trim();
+  if (!f || !t) return;
+  S.replacements[f] = t;
+  document.getElementById("dict-from").value = "";
+  document.getElementById("dict-to").value = "";
+  renderDict();
+});
+
+async function hydrate() {
+  renderSkins();
+  renderPresets();
+  renderEngine();
+  renderQuickbar();
+  updateStage();
+  if (!api()) return;
+  try {
+    const data = await api().init_data();
+    const cfg = data.cfg || {};
+    S.appearance = cfg.app_appearance === "light" ? "light" : "dark";
+    S.theme = SKINS.some(x => x.id === cfg.theme) ? cfg.theme : "titanium";
+    S.hotkey = cfg.hotkey || "Alt+Q";
+    S.model_mode = cfg.model_mode || "hybrid";
+    S.mic_device = cfg.mic_device !== undefined ? cfg.mic_device : null;
+    S.mics = data.mics || [];
+    S.autostart = !!data.autostart;
+    S.replacements = cfg.replacements || {};
+
+    setAppearance(S.appearance, false);
+    document.getElementById("inp-silence").value = cfg.silence_stop_seconds ?? 20;
+    document.getElementById("inp-idle").value = cfg.worker_idle_seconds ?? 30;
+    document.getElementById("sw-enter").checked = cfg.enter_stops_recording !== false;
+    document.getElementById("sw-esc").checked = cfg.esc_cancels_recording !== false;
+    document.getElementById("sw-preview").checked = cfg.live_preview !== false;
+    document.getElementById("sw-sound").checked = cfg.sound_feedback !== false;
+    document.getElementById("sw-fillers").checked = cfg.remove_fillers !== false;
+    document.getElementById("sw-clip").checked = cfg.restore_clipboard !== false;
+    document.getElementById("sw-space").checked = cfg.add_trailing_space !== false;
+
+    const sel = document.getElementById("sel-mic");
+    sel.innerHTML = `<option value="">Default System Mic</option>` +
+      S.mics.map(m => `<option value="${m.index}">${esc(m.name)} (${esc(m.host)})</option>`).join("");
+    sel.value = S.mic_device === null ? "" : String(S.mic_device);
+
+    renderSkins();
+    renderPresets();
+    renderEngine();
+    renderDict();
+    renderQuickbar();
+    updateStage();
+  } catch (e) {}
+}
+
+window.addEventListener("pywebviewready", hydrate);
+if (document.readyState === "complete") setTimeout(() => { if (!S.mics.length) hydrate(); }, 250);
+</script>
+</body>
+</html>
