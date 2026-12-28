@@ -673,21 +673,12 @@
     <section class="page" id="page-engine">
       <div class="tab-scroll">
         <div class="panel" style="margin-bottom:14px;">
-          <div class="panel-title">Offline Speech Engine</div>
-          <div class="panel-desc">Runs 100% locally on your GPU and automatically returns VRAM to 0 MB when idle.</div>
-          <div class="engine-grid" id="engine-grid">
-            <button class="eng-card" data-mode="hybrid" type="button">
-              <div class="eng-name"><span>Hybrid (AR + Turbo)</span><span class="eng-tag">Best</span></div>
-              <div class="eng-desc">Merges Egyptian Arabic accuracy with exact English tech terms (~2.9 GB VRAM active).</div>
-            </button>
-            <button class="eng-card" data-mode="arabic" type="button">
-              <div class="eng-name"><span>Arabic Egyptian</span><span class="eng-tag" style="color:var(--text-sec)">Light</span></div>
-              <div class="eng-desc">arabic-ft-v3-int8 only (~1.5 GB VRAM). Best for pure Egyptian Arabic dictation.</div>
-            </button>
-            <button class="eng-card" data-mode="turbo" type="button">
-              <div class="eng-name"><span>Large-v3 Turbo</span><span class="eng-tag" style="color:var(--text-sec)">Fast</span></div>
-              <div class="eng-desc">large-v3-turbo only (~1.5 GB VRAM). Best for English-heavy coding &amp; docs.</div>
-            </button>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div class="panel-title">Hybrid Dual-Model Offline Engine</div>
+              <div class="panel-desc" style="margin-bottom:0;">Runs Egyptian Arabic (<code>arabic-ft-v3</code>) + English Turbo (<code>large-v3-turbo</code>) together on your GPU (~2.9 GB VRAM active), then automatically unloads to 0 MB VRAM when idle.</div>
+            </div>
+            <span class="status-line" style="flex-shrink:0;padding:5px 10px;border-radius:8px;background:var(--bg-well);border:1px solid var(--border);"><span class="status-dot"></span><span>Hybrid Active</span></span>
           </div>
         </div>
 
@@ -891,8 +882,7 @@ function renderSkins() {
 function renderQuickbar() {
   document.getElementById("qb-keys").innerHTML = renderKeycaps(S.hotkey);
   document.getElementById("hk-display").innerHTML = renderKeycaps(S.hotkey);
-  const modeMap = { hybrid: "Hybrid: AR + Turbo", arabic: "Arabic Egyptian", turbo: "Large-v3 Turbo" };
-  document.getElementById("qb-engine-lbl").textContent = modeMap[S.model_mode] || "Hybrid: AR + Turbo";
+  document.getElementById("qb-engine-lbl").textContent = "Hybrid: AR + Turbo";
   const micObj = S.mics.find(m => m.index === S.mic_device);
   document.getElementById("qb-mic-lbl").textContent = micObj ? micObj.name.split("(")[0].trim() : "Default Mic";
   document.getElementById("sw-autostart").checked = !!S.autostart;

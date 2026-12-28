@@ -3,6 +3,7 @@ import difflib
 import json
 import os
 import re
+import sys
 import sysconfig
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -33,10 +34,22 @@ def setup_env(offline=True):
 
 
 def add_cuda_dlls():
-    """Make the pip-installed NVIDIA DLLs (cuBLAS, cuDNN) findable. Call BEFORE importing faster_whisper."""
-    nv = os.path.join(sysconfig.get_paths()["purelib"], "nvidia")
+    """Make the bundled NVIDIA DLLs (cuBLAS, cuDNN) findable for both portable runtime and venv.
+    Call BEFORE importing faster_whisper."""
+    candidates = [
+        os.path.join(os.path.dirname(sys.executable), "Lib", "site-packages", "nvidia"),
+        os.path.join(ROOT, "runtime", "Lib", "site-packages", "nvidia"),
+        os.path.join(sysconfig.get_paths().get("purelib", ""), "nvidia"),
+    ]
+    seen = set()
     found = []
-    if os.path.isdir(nv):
+    for nv in candidates:
+        if not nv or not os.path.isdir(nv):
+            continue
+        nv_norm = os.path.normcase(os.path.abspath(nv))
+        if nv_norm in seen:
+            continue
+        seen.add(nv_norm)
         for name in sorted(os.listdir(nv)):
             d = os.path.join(nv, name, "bin")
             if os.path.isdir(d):

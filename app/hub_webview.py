@@ -90,9 +90,9 @@ class HubAPI:
         ok, hk_or_err = test_hotkey_free(payload.get("hotkey", ""), current_spec=cur.get("hotkey"))
         if not ok:
             return {"ok": False, "error": hk_or_err}
-        mode = payload.get("model_mode", "hybrid")
-        model_dir = "models\\large-v3-turbo" if mode == "turbo" else "models\\arabic-ft-v3-ct2-int8"
-        compute_type = "int8_float16" if mode == "turbo" else "int8"
+        mode = "hybrid"
+        model_dir = "models\\arabic-ft-v3-ct2-int8"
+        compute_type = "int8"
 
         new_cfg = dict(cur)
         new_cfg.update({
@@ -119,6 +119,8 @@ class HubAPI:
             json.dump(new_cfg, f, ensure_ascii=False, indent=2)
 
         pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+        if not os.path.exists(pyw):
+            pyw = os.path.join(ROOT, "runtime", "pythonw.exe")
         set_autostart(
             bool(payload.get("autostart", False)),
             pyw,

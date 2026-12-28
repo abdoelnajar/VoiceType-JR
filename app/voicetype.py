@@ -943,19 +943,8 @@ class App:
                 self.shutdown()
                 return
 
-        def _make_mode_item(label, mkey):
-            def _action():
-                self.events.put(("switch_mode", mkey))
-
-            def _checked(item):
-                return (self.cfg.get("model_mode", "hybrid")) == mkey
-
-            return pystray.MenuItem(label, _action, checked=_checked, radio=True)
-
-        mode_items = [_make_mode_item(lbl, mk) for lbl, mk in MODE_LABELS]
         self.icon = pystray.Icon("VoiceType", make_icon_image(), f"VoiceType – {self.hotkey.spec}", menu=pystray.Menu(
             pystray.MenuItem("Open VoiceType", lambda: self.events.put(("open_hub",)), default=True),
-            pystray.MenuItem("Engine Mode", pystray.Menu(*mode_items)),
             pystray.MenuItem("Copy last dictation", lambda: self.events.put(("copy_last",))),
             pystray.MenuItem("Free VRAM now", lambda: self.events.put(("free_vram",))),
             pystray.MenuItem("Open log", lambda: os.startfile(os.path.join(LOG_DIR, "voicetype.log"))),
@@ -966,8 +955,8 @@ class App:
         if self.show_event:
             threading.Thread(target=self._watch_show_event, daemon=True).start()
 
-        log.info("VoiceType v1.2.0 started (mode=%s, theme=%s, hotkey=%s, minimized=%s)",
-                 self.cfg.get("model_mode", "hybrid"), self.cfg.get("theme", DEFAULT_THEME),
+        log.info("VoiceType v1.3.0 started (mode=hybrid, theme=%s, hotkey=%s, minimized=%s)",
+                 self.cfg.get("theme", DEFAULT_THEME),
                  self.hotkey.spec, self.start_minimized)
         if not self.start_minimized:
             self.open_hub()

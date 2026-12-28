@@ -1,17 +1,19 @@
-﻿; VoiceType â€” Smart Windows Setup Wizard (Inno Setup 6)
+﻿; VoiceType JR v1.3.0 — Zero-Prerequisite Windows 11 Setup Wizard (Inno Setup 6)
 ; Features:
-;   - Standard Next -> Choose Folder -> Select Models -> Download -> Finish wizard
-;   - SMART CHECK: detects if each selected model is ALREADY present in {app}\models\
-;     and SKIPS downloading it automatically!
-;   - Downloads missing models directly from GitHub Releases with progress + SHA-256 check
+;   - 100% Standalone: requires NO pre-installed Python or CUDA Toolkit!
+;   - Unified Hybrid Engine (Egyptian Arabic + English Turbo)
+;   - SMART CHECK: detects if runtime and/or models already exist in {app}
+;     and SKIPS downloading them automatically!
+;   - Downloads missing components directly inside the wizard with live % progress + SHA-256 check
 ;   - Extracts automatically using Windows built-in tar.exe
 ;   - Desktop shortcut, Start Menu shortcut, optional silent Startup (--minimized)
 ;   - Official Windows Apps & Features uninstaller
 
-#define MyAppName "VoiceType"
-#define MyAppVersion "1.2.0"
+#define MyAppName "VoiceType JR"
+#define MyAppVersion "1.3.0"
 #define MyAppPublisher "abdoelnajar"
 #define ReleaseBaseUrl "https://github.com/abdoelnajar/VoiceType-JR/releases/download/models-v1"
+#define RuntimeSha256 "3ba678621e7776f08a6c62bd482fb5ad4072b6ea8fd9016a9f697e8ffb62d16f"
 #define ArabicSha256 "698f60e2c9bea852aabd76d9305e161064b66ca8e6cadaca058fc255b8587a7f"
 #define TurboSha256 "1359ff85f921cc37c7726106475b99fec6d6bb7c6825c50c21d351c073019b1e"
 
@@ -24,10 +26,10 @@ AppPublisherURL=https://github.com/abdoelnajar/VoiceType-JR
 DefaultDirName=F:\VoiceType
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
-LicenseFile=F:\VoiceType\LICENSE
-OutputDir=F:\VoiceType\installer\output
+LicenseFile=..\LICENSE
+OutputDir=output
 OutputBaseFilename=VoiceType-Setup-v{#MyAppVersion}
-SetupIconFile=F:\VoiceType\app\voicetype.ico
+SetupIconFile=..\app\voicetype.ico
 UninstallDisplayIcon={app}\app\voicetype.ico
 Compression=lzma2/max
 SolidCompression=yes
@@ -37,50 +39,49 @@ PrivilegesRequired=lowest
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
-[Types]
-Name: "recommended"; Description: "Recommended â€” Hybrid Engine (Both Egyptian Arabic + Turbo models)"
-Name: "arabic_only"; Description: "Light â€” Egyptian Arabic model only (1.24 GB)"
-Name: "custom"; Description: "Custom"; Flags: iscustom
-
-[Components]
-Name: "core"; Description: "VoiceType Application (Required)"; Types: recommended arabic_only custom; Flags: fixed
-Name: "models"; Description: "Speech Models (skipped automatically if already installed)"
-Name: "models\arabic"; Description: "Egyptian Arabic (arabic-ft-v3-int8, 1.24 GB)"; Types: recommended arabic_only
-Name: "models\turbo"; Description: "Multilingual Turbo (large-v3-turbo, 1.39 GB â€” for Hybrid EN/AR)"; Types: recommended
-
 [Tasks]
 Name: "desktopicon"; Description: "Create a &Desktop shortcut"; GroupDescription: "Shortcuts:"
-Name: "startupicon"; Description: "Start {#MyAppName} automatically with Windows (silently in tray)"; GroupDescription: "Startup:"; Flags: unchecked
+Name: "startupicon"; Description: "Start {#MyAppName} automatically with Windows (silently in system tray)"; GroupDescription: "Startup:"; Flags: unchecked
 
 [Files]
-Source: "F:\VoiceType\app\*"; DestDir: "{app}\app"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "__pycache__,*.pyc"
-Source: "F:\VoiceType\config.template.json"; DestDir: "{app}"; DestName: "config.json"; Flags: onlyifdoesntexist
-Source: "F:\VoiceType\config.template.json"; DestDir: "{app}"; Flags: ignoreversion
-Source: "F:\VoiceType\requirements.lock.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "F:\VoiceType\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "F:\VoiceType\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
-Source: "F:\VoiceType\README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\app\*"; DestDir: "{app}\app"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "__pycache__,*.pyc"
+Source: "..\config.template.json"; DestDir: "{app}"; DestName: "config.json"; Flags: onlyifdoesntexist
+Source: "..\config.template.json"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\requirements.lock.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\SHA256SUMS.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Dirs]
+Name: "{app}\runtime"
 Name: "{app}\models"
 Name: "{app}\logs"
 Name: "{app}\cache\hf"
 Name: "{app}\cache\tmp"
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\venv\Scripts\pythonw.exe"; Parameters: """{app}\app\voicetype.py"""; WorkingDir: "{app}\app"; IconFilename: "{app}\app\voicetype.ico"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\runtime\pythonw.exe"; Parameters: """{app}\app\voicetype.py"""; WorkingDir: "{app}\app"; IconFilename: "{app}\app\voicetype.ico"
 Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\venv\Scripts\pythonw.exe"; Parameters: """{app}\app\voicetype.py"""; WorkingDir: "{app}\app"; IconFilename: "{app}\app\voicetype.ico"; Tasks: desktopicon
-Name: "{userstartup}\{#MyAppName}"; Filename: "{app}\venv\Scripts\pythonw.exe"; Parameters: """{app}\app\voicetype.py"" --minimized"; WorkingDir: "{app}\app"; IconFilename: "{app}\app\voicetype.ico"; Tasks: startupicon
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\runtime\pythonw.exe"; Parameters: """{app}\app\voicetype.py"""; WorkingDir: "{app}\app"; IconFilename: "{app}\app\voicetype.ico"; Tasks: desktopicon
+Name: "{userstartup}\{#MyAppName}"; Filename: "{app}\runtime\pythonw.exe"; Parameters: """{app}\app\voicetype.py"" --minimized"; WorkingDir: "{app}\app"; IconFilename: "{app}\app\voicetype.ico"; Tasks: startupicon
 
 [Run]
-Filename: "{app}\venv\Scripts\pythonw.exe"; Parameters: """{app}\app\voicetype.py"""; WorkingDir: "{app}\app"; Description: "Launch {#MyAppName} now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\runtime\pythonw.exe"; Parameters: """{app}\app\voicetype.py"""; WorkingDir: "{app}\app"; Description: "Launch {#MyAppName} now"; Flags: nowait postinstall skipifsilent
 
 [Code]
 var
   DownloadPage: TDownloadWizardPage;
+  NeedDlRuntime: Boolean;
   NeedDlArabic: Boolean;
   NeedDlTurbo: Boolean;
+
+function RuntimeAlreadyInstalled: Boolean;
+begin
+  Result :=
+    FileExists(ExpandConstant('{app}\runtime\pythonw.exe')) and
+    FileExists(ExpandConstant('{app}\runtime\Lib\site-packages\faster_whisper\__init__.py'));
+end;
 
 function ModelAlreadyInstalled(const Subdir: String): Boolean;
 var
@@ -108,36 +109,29 @@ procedure InitializeWizard;
 begin
   DownloadPage := CreateDownloadPage(
     SetupMessage(msgWizardPreparing),
-    'Checking & downloading missing VoiceType speech modelsâ€¦',
+    'Downloading VoiceType JR portable GPU runtime & Hybrid speech models (SHA-256 verified)...',
     @OnDownloadProgress
   );
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
-var
-  WantArabic, WantTurbo: Boolean;
-  Msg: String;
 begin
   Result := True;
   if CurPageID = wpReady then
   begin
-    WantArabic := WizardIsComponentSelected('models\arabic');
-    WantTurbo := WizardIsComponentSelected('models\turbo');
+    NeedDlRuntime := not RuntimeAlreadyInstalled;
+    NeedDlArabic := not ModelAlreadyInstalled('arabic-ft-v3-ct2-int8');
+    NeedDlTurbo := not ModelAlreadyInstalled('large-v3-turbo');
 
-    NeedDlArabic := WantArabic and (not ModelAlreadyInstalled('arabic-ft-v3-ct2-int8'));
-    NeedDlTurbo := WantTurbo and (not ModelAlreadyInstalled('large-v3-turbo'));
-
-    if (not NeedDlArabic) and (not NeedDlTurbo) then
+    if (not NeedDlRuntime) and (not NeedDlArabic) and (not NeedDlTurbo) then
     begin
-      if WantArabic or WantTurbo then
-      begin
-        Msg := 'Selected model(s) are already installed in this folder.' + #13#10 + 'Skipping download.';
-        Log(Msg);
-      end;
+      Log('Runtime and both Hybrid models are already installed. Skipping download.');
       Exit;
     end;
 
     DownloadPage.Clear;
+    if NeedDlRuntime then
+      DownloadPage.Add('{#ReleaseBaseUrl}/runtime-win64-cu12.zip', 'runtime-win64-cu12.zip', '{#RuntimeSha256}');
     if NeedDlArabic then
       DownloadPage.Add('{#ReleaseBaseUrl}/arabic-ft-v3-ct2-int8.zip', 'arabic-ft-v3-ct2-int8.zip', '{#ArabicSha256}');
     if NeedDlTurbo then
@@ -161,17 +155,16 @@ begin
   end;
 end;
 
-procedure ExtractModelZip(const ZipName, TargetSubdir: String);
+procedure ExtractZipTo(const ZipName, DestDir, LabelText: String);
 var
-  ZipPath, DestDir: String;
+  ZipPath: String;
   ResultCode: Integer;
 begin
   ZipPath := ExpandConstant('{tmp}\') + ZipName;
-  DestDir := ExpandConstant('{app}\models\') + TargetSubdir;
   if FileExists(ZipPath) then
   begin
     ForceDirectories(DestDir);
-    WizardForm.StatusLabel.Caption := 'Extracting ' + TargetSubdir + 'â€¦';
+    WizardForm.StatusLabel.Caption := 'Extracting ' + LabelText + '...';
     Exec('tar.exe', Format('-xf "%s" -C "%s"', [ZipPath, DestDir]), '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
     DeleteFile(ZipPath);
     if ResultCode <> 0 then
@@ -183,10 +176,11 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
+    if NeedDlRuntime then
+      ExtractZipTo('runtime-win64-cu12.zip', ExpandConstant('{app}\runtime'), 'portable Python & CUDA runtime');
     if NeedDlArabic then
-      ExtractModelZip('arabic-ft-v3-ct2-int8.zip', 'arabic-ft-v3-ct2-int8');
+      ExtractZipTo('arabic-ft-v3-ct2-int8.zip', ExpandConstant('{app}\models\arabic-ft-v3-ct2-int8'), 'Egyptian Arabic model');
     if NeedDlTurbo then
-      ExtractModelZip('large-v3-turbo.zip', 'large-v3-turbo');
+      ExtractZipTo('large-v3-turbo.zip', ExpandConstant('{app}\models\large-v3-turbo'), 'English Turbo model');
   end;
 end;
-

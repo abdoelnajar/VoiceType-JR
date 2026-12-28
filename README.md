@@ -6,13 +6,13 @@
 
 *An offline, GPU-accelerated **Wispr Flow alternative for Windows 11** powered by a Dual-Model Hybrid Whisper engine (`arabic-ft-v3` + `large-v3-turbo`), automatic **0 MB idle VRAM unloading**, and 5 native 32-bit floating overlays.*
 
-[![Download Installer](https://img.shields.io/github/v/release/abdoelnajar/VoiceType-JR?label=Download%20v1.2.0&color=2C5E48&style=for-the-badge)](https://github.com/abdoelnajar/VoiceType-JR/releases/latest)
+[![Download Installer](https://img.shields.io/github/v/release/abdoelnajar/VoiceType-JR?label=Download%20v1.3.0&color=2C5E48&style=for-the-badge)](https://github.com/abdoelnajar/VoiceType-JR/releases/latest)
 [![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-17181B?style=for-the-badge)](LICENSE)
 [![Platform](https://img.shields.io/badge/Windows%2011-NVIDIA%20CUDA%204GB%2B-B83227?style=for-the-badge&logo=windows11)](https://github.com/abdoelnajar/VoiceType-JR/releases/latest)
 
 <br/>
 
-### [⬇ Download VoiceType JR v1.2.0 Installer (.exe)](https://github.com/abdoelnajar/VoiceType-JR/releases/download/v1.2.0/VoiceType-Setup-v1.2.0.exe) &nbsp;·&nbsp; [All Releases](https://github.com/abdoelnajar/VoiceType-JR/releases) &nbsp;·&nbsp; [Report a Bug](https://github.com/abdoelnajar/VoiceType-JR/issues/new?template=bug_report.md) &nbsp;·&nbsp; [Request a Feature](https://github.com/abdoelnajar/VoiceType-JR/issues/new?template=feature_request.md)
+### [⬇ Download VoiceType JR v1.3.0 Standalone Installer (.exe)](https://github.com/abdoelnajar/VoiceType-JR/releases/download/v1.3.0/VoiceType-Setup-v1.3.0.exe) &nbsp;·&nbsp; [All Releases](https://github.com/abdoelnajar/VoiceType-JR/releases) &nbsp;·&nbsp; [Report a Bug](https://github.com/abdoelnajar/VoiceType-JR/issues/new?template=bug_report.md) &nbsp;·&nbsp; [Request a Feature](https://github.com/abdoelnajar/VoiceType-JR/issues/new?template=feature_request.md)
 
 </div>
 
@@ -63,7 +63,7 @@ Rendered natively via Win32 `WS_EX_LAYERED` + `UpdateLayeredWindow` (`ULW_ALPHA`
 
 ## Technical Architecture Highlights
 
-- **Dual-Model Hybrid Engine (`app/worker.py` + `merge_hybrid` in `app/common.py`):** Runs `arabic-ft-v3` (CTranslate2 INT8 — specialized for Egyptian Arabic) together with `whisper-large-v3-turbo` (CTranslate2 INT8-FP16 — specialized for English technical/business terms like *project*, *sustainability*, *API*, *GitHub*) inside **~2.93 GB / 4 GB VRAM** on an NVIDIA RTX 3050 Ti Laptop GPU, deterministically merging English terms into the Egyptian Arabic transcript without losing dialect accuracy. You can also switch anytime to **Arabic-only** (~1.5 GB) or **Turbo-only** (~1.5 GB).
+- **Dual-Model Hybrid Engine (`app/worker.py` + `merge_hybrid` in `app/common.py`):** Runs `arabic-ft-v3` (CTranslate2 INT8 — specialized for Egyptian Arabic) together with `whisper-large-v3-turbo` (CTranslate2 INT8-FP16 — specialized for English technical/business terms like *project*, *sustainability*, *API*, *GitHub*) inside **~2.93 GB / 4 GB VRAM** on an NVIDIA RTX 3050 Ti Laptop GPU, deterministically merging English terms into the Egyptian Arabic transcript without losing dialect accuracy.
 - **True 0 MB VRAM When Idle:** Inference runs in an isolated subprocess (`worker.py`) that stays warm for `worker_idle_seconds` (default `30s`, configurable to `0s` for instant unload) and exits cleanly so Windows immediately reclaims 100% of GPU VRAM.
 - **Ultra-Lightweight Background Footprint:** No PyTorch, no PySide6/Qt, and zero idle browser overhead. The Dual Light/Dark Settings Hub (`app/hub_webview.py` + `app/hub.html`) runs on-demand and frees 100% of WebView2 RAM when closed to the tray; the always-ready native 32-bit overlay (`app/overlay_native.py`) uses ~10 MB RAM.
 - **Laptop Mic Auto-Normalization & Silero VAD:** Automatically normalizes quiet laptop array mics (e.g., Intel Smart Sound) before transcription to eliminate silent Whisper hallucinations while keeping clean punctuation and filler-word removal.
@@ -71,11 +71,13 @@ Rendered natively via Win32 `WS_EX_LAYERED` + `UpdateLayeredWindow` (`ULW_ALPHA`
 
 ---
 
-## Quick Start (Windows 11)
+## Quick Start (Windows 11 — Zero Prerequisites!)
 
-1. Download **`VoiceType-Setup-v1.2.0.exe`** from [Releases](https://github.com/abdoelnajar/VoiceType-JR/releases/latest).
+**No Python, no CUDA Toolkit, and no terminal required.**
+
+1. Download **`VoiceType-Setup-v1.3.0.exe`** (`3.35 MB`) from [Releases](https://github.com/abdoelnajar/VoiceType-JR/releases/latest).
 2. Because this is an indie, unsigned executable, Windows SmartScreen may show *"Windows protected your PC"* — click **More info → Run anyway** (or inspect/run directly from source below).
-3. Choose your install location (e.g., `F:\\VoiceType` to keep `C:` clean). Missing speech models download automatically from [`models-v1`](https://github.com/abdoelnajar/VoiceType-JR/releases/tag/models-v1) with SHA-256 verification.
+3. Choose your install location (e.g., `F:\\VoiceType` to keep `C:` clean). Inside the installer window, VoiceType JR automatically downloads & SHA-256 verifies its portable Python/CUDA runtime (`706 MB`) + both Hybrid speech models (`2.63 GB`) — **`~3.32 GB` one-time total** (automatically skipping anything already installed).
 4. Press **`Alt + Q`** (or customize any 2-key / 3-key / F-key shortcut in Settings), speak naturally in Egyptian Arabic + English, and press **`Enter`** (or click Stop) to insert text instantly.
 
 ### Run from Source (Developers)
@@ -95,9 +97,9 @@ Copy-Item config.template.json config.json
 ```
 
 ### System Requirements
-- **OS:** Windows 11 (64-bit)
+- **OS:** Windows 11 (64-bit) — **zero pre-installed Python or CUDA Toolkit needed**
 - **GPU:** NVIDIA GPU with CUDA & **≥ 4 GB VRAM** (verified on RTX 3050 Ti 4 GB Laptop)
-- **Storage:** ~3.0 GB for both Hybrid models (~1.5 GB for Arabic-only mode)
+- **Download / Storage:** ~3.32 GB one-time automatic download (~4.1 GB extracted on disk)
 
 ---
 
