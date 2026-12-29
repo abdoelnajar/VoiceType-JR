@@ -80,7 +80,7 @@ def _transcribe_one(model, audio, lang, beam_size, prompt, vad=True, min_sil=500
     else:
         kwargs["compression_ratio_threshold"] = 2.4
     segs, info = model.transcribe(audio, **kwargs)
-    return " ".join(s.text.strip() for s in segs).strip(), info.language
+    return " ".join(s.text.strip() for s in segs).strip(), info.language, float(getattr(info, "language_probability", 0.0) or 0.0)
 
 
 def main():
@@ -132,29 +132,54 @@ def main():
             user_prompt = cfg.get("initial_prompt") or None
 
             if is_preview:
-                # Fast single pass for live preview while speaking
+                # Fast auto-detect single pass for live preview (handles pure English, pure Arabic, and mixed)
                 pm = tb_model if tb_model is not None else ar_model
-                pp = HYBRID_TURBO_PROMPT if pm is tb_model else user_prompt
-                text, _ = _transcribe_one(pm, audio, lang_cfg, beam_size=1, prompt=pp, vad=True, min_sil=400, pad=200)
+                p_lang = None if pm is tb_model else (lang_cfg or "ar")
+                p_prompt = None if pm is tb_model else user_prompt
+                text, _, _ = _transcribe_one(pm, audio, p_lang, beam_size=1, prompt=p_prompt, vad=True, min_sil=400, pad=200)
                 send({"status": "preview", "text": text})
             elif mode == "hybrid" and ar_model is not None and tb_model is not None:
-                ar_text, ar_lang = _transcribe_one(ar_model, audio, "ar", beam_size=beam, prompt=user_prompt, vad=True)
-                tb_prompt = user_prompt or HYBRID_TURBO_PROMPT
-                if HYBRID_TURBO_PROMPT not in (tb_prompt or ""):
-                    tb_prompt = HYBRID_TURBO_PROMPT + " " + (tb_prompt or "")
-                tb_text, _ = _transcribe_one(tb_model, audio, "ar", beam_size=beam, prompt=tb_prompt, vad=True)
-                merged = merge_hybrid(ar_text, tb_text)
-                send({
-                    "status": "done",
-                    "mode": "hybrid",
-                    "text": merged,
-                    "language": ar_lang,
-                    "gain": gain,
-                    "raw_peak": raw_peak,
-                    "transcribe_seconds": round(time.perf_counter() - t1, 2),
-                })
+                # Step 1: Ultra-fast (~30ms) language check on Turbo (NO forced Arabic bias!)
+                det_lang, det_prob = None, 0.0
+                try:
+                    dres = tb_model.detect_language(audio)
+                    det_lang, det_prob = dres[0], float(dres[1])
+                except Exception:
+                    det_lang, det_prob = None, 0.0
+
+                if det_lang == "en" and det_prob >= 0.68:
+                    # Pure English (or strongly English-dominant): never force-translate to Arabic!
+                    en_text, _, _ = _transcribe_one(tb_model, audio, "en", beam_size=beam, prompt=None, vad=True)
+                    send({
+                        "status": "done",
+                        "mode": "hybrid-en",
+                        "text": en_text,
+                        "language": "en",
+                        "lang_prob": round(det_prob, 2),
+                        "gain": gain,
+                        "raw_peak": raw_peak,
+                        "transcribe_seconds": round(time.perf_counter() - t1, 2),
+                    })
+                else:
+                    # Egyptian Arabic or Arabic+English code-switching: run Egyptian specialist + merge English terms
+                    ar_text, ar_lang, _ = _transcribe_one(ar_model, audio, "ar", beam_size=beam, prompt=user_prompt, vad=True)
+                    tb_prompt = user_prompt or HYBRID_TURBO_PROMPT
+                    if HYBRID_TURBO_PROMPT not in (tb_prompt or ""):
+                        tb_prompt = HYBRID_TURBO_PROMPT + " " + (tb_prompt or "")
+                    tb_text, _, _ = _transcribe_one(tb_model, audio, "ar", beam_size=beam, prompt=tb_prompt, vad=True)
+                    merged = merge_hybrid(ar_text, tb_text)
+                    send({
+                        "status": "done",
+                        "mode": "hybrid",
+                        "text": merged,
+                        "language": ar_lang,
+                        "lang_prob": round(det_prob, 2),
+                        "gain": gain,
+                        "raw_peak": raw_peak,
+                        "transcribe_seconds": round(time.perf_counter() - t1, 2),
+                    })
             elif tb_model is not None:
-                text, lang = _transcribe_one(tb_model, audio, lang_cfg, beam_size=beam, prompt=user_prompt or HYBRID_TURBO_PROMPT, vad=True)
+                text, lang, _ = _transcribe_one(tb_model, audio, None, beam_size=beam, prompt=None, vad=True)
                 send({
                     "status": "done",
                     "mode": "turbo",
@@ -165,7 +190,7 @@ def main():
                     "transcribe_seconds": round(time.perf_counter() - t1, 2),
                 })
             else:
-                text, lang = _transcribe_one(ar_model, audio, lang_cfg or "ar", beam_size=beam, prompt=user_prompt, vad=True)
+                text, lang, _ = _transcribe_one(ar_model, audio, lang_cfg or "ar", beam_size=beam, prompt=user_prompt, vad=True)
                 send({
                     "status": "done",
                     "mode": "arabic",
