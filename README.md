@@ -96,10 +96,24 @@ Copy-Item config.template.json config.json
 .\\venv\\Scripts\\pythonw.exe app\\voicetype.py
 ```
 
+### What Gets Downloaded (Automatic Inside the Setup Wizard)
+
+Everything downloads automatically inside the installer with a live progress bar and **SHA-256** verification — anything already present in your install folder is **skipped automatically**:
+
+| Category | Component | Download Size | Notes |
+| :--- | :--- | :---: | :--- |
+| **Core (Required)** | VoiceType-Setup-v1.3.0.exe | **3.35 MB** | App, Dual Light/Dark Hub, 5 native 32-bit overlays |
+| **Core (First Install)** | 
+untime-win64-cu12.zip | **706 MB** | Portable Python 3.13 + CUDA 12 + aster-whisper *(no Python/CUDA install needed)* |
+| **Core Subtotal** | | **~709 MB** | *Skipped on future updates once installed* |
+| **Speech Models (If Missing)** | rabic-ft-v3-ct2-int8.zip | **1.24 GB** | Egyptian Arabic fine-tuned Whisper (CTranslate2 INT8) |
+| **Speech Models (If Missing)** | large-v3-turbo.zip | **1.39 GB** | English & multilingual Turbo model (for Hybrid code-switching) |
+| **Models Subtotal** | | **2.63 GB** | *Skipped automatically if already in models\* |
+| **Total (Fresh PC)** | **Everything combined** | **~3.32 GB** | *~4.1 GB extracted on disk · future updates = 3.35 MB only* |
+
 ### System Requirements
 - **OS:** Windows 11 (64-bit) — **zero pre-installed Python or CUDA Toolkit needed**
 - **GPU:** NVIDIA GPU with CUDA & **≥ 4 GB VRAM** (verified on RTX 3050 Ti 4 GB Laptop)
-- **Download / Storage:** ~3.32 GB one-time automatic download (~4.1 GB extracted on disk)
 
 ---
 
@@ -129,6 +143,7 @@ Yes. Both models quantized with CTranslate2 INT8 fit simultaneously inside ~2.93
 - **صفر VRAM في وضع السكون:** بيفضي كارت الشاشة تمامًا (`0 MB VRAM`) بعد 30 ثانية بدون استخدام.
 - **5 تصميمات عائمة احترافية بـ Dark & Light Mode:** منها `Titanium Rounded` و `1978 Analog Tape Deck` بـ VU Meter حقيقي، بدون أي مربع رمادي وبشفافية 32-bit أصلية.
 - **خصوصية 100%:** مفيش أي صوت بيتبعت لأي سيرفر، ومفتوح للـ Issues والـ Pull Requests للاستخدام غير التجاري.
+- **حجم التحميل التلقائي من جوه الإنستولر (بدون تثبيت Python):** الأساسيات (VoiceType-Setup + الـ Portable GPU Runtime) حوالى **709 MB** + موديلين الـ Hybrid (2.63 GB لو مش موجودين عندك) = **~3.32 GB لمرة واحدة بس** (وأي تحديث بعد كده 3.35 MB فقط).
 
 </div>
 
