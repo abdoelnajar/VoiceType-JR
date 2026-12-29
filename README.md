@@ -149,6 +149,15 @@ Yes. Both models quantized with CTranslate2 INT8 fit simultaneously inside ~2.93
 
 ---
 
+## Roadmap (Upcoming)
+
+- [ ] **Local Dictation History Drawer** — Browse recent dictations inside the Hub with one-click Copy (100% local).
+- [ ] **Push-to-Talk Mode** — Hold-to-dictate shortcut option alongside the existing toggle mode.
+- [ ] **Smarter 50/50 Bilingual Merge** — Enhanced mid-sentence merging for balanced half-Egyptian-Arabic / half-English speech.
+- [ ] **Voice Commands & Optional Local Polishing** — Spoken formatting commands (*new line / سطر جديد*) plus optional offline local LLM cleanup (e.g. Ollama) for emails and notes.
+
+---
+
 ## Contributing
 
 Issues, bug reports, new overlay skins, and Pull Requests are welcome! Please read **[CONTRIBUTING.md](CONTRIBUTING.md)** before submitting changes.
