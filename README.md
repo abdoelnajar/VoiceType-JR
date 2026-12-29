@@ -2,7 +2,7 @@
 
 # VoiceType JR
 
-**Free, 100% Offline Audio-to-Text, Voice Typing & Dictation for Windows 11 (Egyptian Arabic & English)**
+**Free, 100% Offline Audio-to-Text, Voice Typing & Dictation for Windows 11 — English, Modern Standard Arabic (MSA), Egyptian Arabic & Seamless Code-Switching**
 
 *An offline, GPU-accelerated **Wispr Flow alternative for Windows 11** powered by a Dual-Model Hybrid Whisper engine (`arabic-ft-v3` + `large-v3-turbo`), automatic **0 MB idle VRAM unloading**, and 5 native 32-bit floating overlays.*
 
@@ -20,7 +20,7 @@
 
 ## What Is VoiceType JR?
 
-**VoiceType JR** is a lightweight, strictly offline Windows 11 **audio-to-text**, **speech-to-text**, and **typing-with-audio (voice typing / talk-to-text)** desktop app built specifically for users who speak **Egyptian Arabic (العامية المصرية) mixed with English technical or business terminology** (code-switching), as well as pure Arabic or English dictation.
+**VoiceType JR** is a lightweight, strictly offline Windows 11 **audio-to-text**, **speech-to-text**, and **typing-with-audio (voice typing / talk-to-text)** desktop app that automatically detects and transcribes **pure English**, **Modern Standard Arabic (العربية الفصحى / MSA)**, **Egyptian Arabic (العامية المصرية)**, and **mixed Arabic + English code-switching** seamlessly — zero language switching required.
 
 Press a global shortcut (default `Alt + Q`) inside any Windows app—VS Code, Chrome, WhatsApp, Notion, Word, Slack, or Discord—speak naturally, and press `Enter` (or click Stop) to paste accurate text straight at your cursor. Once you finish speaking, the GPU worker automatically exits after a configurable idle delay (default `30s`, or `0s` immediately), returning GPU memory usage to **0 MB VRAM** so gaming, coding, and local LLMs run at full speed.
 
@@ -135,9 +135,9 @@ Yes. Both models quantized with CTranslate2 INT8 fit simultaneously inside ~2.93
 
 <div dir="rtl">
 
-### نبذة بالعربي — الكتابة بالصوت وتحويل الصوت إلى نص أوفلاين للعامية المصرية والإنجليزي (Windows 11)
+### نبذة بالعربي — الكتابة بالصوت وتحويل الصوت إلى نص أوفلاين (إنجليزي · فصحى · عامية مصرية · مكس)
 
-**VoiceType JR** برنامج **تحويل الصوت إلى نص (Audio to Text)** و **الكتابة بالصوت (Typing with Audio / Voice Typing)** أوفلاين 100% ومجاني على **Windows 11** (بديل محلّي لـ **Wispr Flow**)، مصمم مخصوص للي بيتكلموا **عامية مصرية مع مصطلحات إنجليزي** (زي *project* و *API* و *sustainability* و *GitHub*).
+**VoiceType JR** برنامج **تحويل الصوت إلى نص (Audio to Text)** و **الكتابة بالصوت (Typing with Audio / Voice Typing)** أوفلاين 100% ومجاني على **Windows 11** (بديل محلّي لـ **Wispr Flow**)، يدعم **الإنجليزي الصافي**، و **العربية الفصحى**، و **العامية المصرية**، و **المكس التلقائي بين العربي والإنجليزي** بدون ما تحتاج تبدّل اللغة يدويًا.
 
 - **دقة عالية للعامية المصرية + الإنجليزي:** محرك هجين يدمج موديل عربي مصري (`arabic-ft-v3`) مع `whisper-large-v3-turbo` سوا جوه **2.9 GB VRAM** فقط (مجرّب على RTX 3050 Ti 4GB).
 - **صفر VRAM في وضع السكون:** بيفضي كارت الشاشة تمامًا (`0 MB VRAM`) بعد 30 ثانية بدون استخدام.
